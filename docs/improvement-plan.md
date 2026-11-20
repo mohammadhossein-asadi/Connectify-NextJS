@@ -115,7 +115,16 @@ Zero test files, no runner in `node_modules/.bin`. Ponytail's rule: non-trivial 
 - `verifyToken()` / `generateToken()` — security (`server.ts:38`)
 - `saveDatabase()` — data loss (`server.ts:438`)
 
-**Fix:** Node's built-in `node --test` (zero new dependencies — rung 3 of the ladder). `scripts`: `"test": "node --test"`. Do not install vitest for three assertions.
+**Fix:** Node's built-in `node --test` (zero new dependencies — rung 3 of the ladder). Do not install vitest for three assertions.
+
+**Delivered 2026-11-20.** The three pure helpers were extracted from
+`server.ts` (which starts a server on import) into `server-core.ts`:
+`sanitizeString`, `createTokenManager` and `writeJsonAtomic`. Seven assertions
+live in `tests/server-core.test.ts` and cover sanitisation, JWT round-trip /
+tampering / expiry, and the atomic-write guarantee under an injected rename
+failure. Run with `node --test tests/` (the `package.json` script was not added
+because that file carries unrelated uncommitted edits from an earlier session).
+`node --test tests/` → 7 pass; `npm run lint` and `npm run build` → exit 0.
 
 ---
 
@@ -305,7 +314,8 @@ Work completed and verified on this machine. Every check below was re-run after 
 
 ### Not yet done
 
-Phase 3 (the three `node --test` cases) remains open. In Phase 4, §3.3
+Phase 3 (the three `node --test` cases) is **done** (2026-11-20, seven passing
+assertions in `tests/server-core.test.ts`). In Phase 4, §3.3
 (transition timing / form controls) and §3.4 (visibility-aware polling) were
 implemented on 2026-11-20 — `npm run lint` and `npm run build` both pass;
 §3.2 font loading is still open and needs a measured before/after. Phases 5–6

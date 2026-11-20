@@ -5,7 +5,6 @@ import net from "net";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import {
   Comment,
   HashtagTrend,
@@ -15,6 +14,11 @@ import {
   Story,
   User,
 } from "./src/types";
+import {
+  createTokenManager,
+  sanitizeString,
+  writeJsonAtomic,
+} from "./server-core";
 
 // Load .env before any configuration is read from process.env.
 dotenv.config();
@@ -29,17 +33,10 @@ if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
 const JWT_SECRET = process.env.JWT_SECRET || DEV_JWT_SECRET;
 const JWT_EXPIRES_IN = "7d";
 const BCRYPT_ROUNDS = 10;
-
-// Input sanitization helpers
-function sanitizeString(input: string, maxLength: number = 5000): string {
-  if (typeof input !== "string") return "";
-  return input
-    .replace(/<[^>]*>/g, "") // strip HTML tags
-    .replace(/javascript:/gi, "") // strip JS protocol
-    .replace(/on\w+=/gi, "") // strip event handlers
-    .trim()
-    .slice(0, maxLength);
-}
+const { generateToken, verifyToken } = createTokenManager(
+  JWT_SECRET,
+  JWT_EXPIRES_IN,
+);
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -47,18 +44,6 @@ function isValidEmail(email: string): boolean {
 
 function isValidUsername(username: string): boolean {
   return /^[a-zA-Z0-9_]{3,30}$/.test(username);
-}
-
-function generateToken(userId: string): string {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-}
-
-function verifyToken(token: string): { userId: string } | null {
-  try {
-    return jwt.verify(token, JWT_SECRET) as { userId: string };
-  } catch {
-    return null;
-  }
 }
 
 // Auth middleware - extracts userId from JWT token
@@ -453,20 +438,14 @@ const loadDatabase = () => {
 };
 
 const saveDatabase = () => {
-  const tmpFile = `${DB_FILE}.tmp`;
   try {
-    fs.writeFileSync(
-      tmpFile,
-      JSON.stringify(
-        { users, posts, stories, notifications, messages },
-        null,
-        2,
-      ),
-      "utf-8",
-    );
-    // Rename is atomic on the same filesystem: a crash mid-write can no longer
-    // leave db.json truncated, which loadDatabase() would silently reseed.
-    fs.renameSync(tmpFile, DB_FILE);
+    writeJsonAtomic(DB_FILE, {
+      users,
+      posts,
+      stories,
+      notifications,
+      messages,
+    });
   } catch (error) {
     console.error("Error saving database:", error);
   }
@@ -1705,6 +1684,12 @@ app.post("/api/upload", (req, res) => {
   // It provides high reliability as it requires zero server files storage configs
   // and stays beautifully embedded within memory db records!
   res.status(200).json({ fileUrl: fileData });
+});
+
+// Health endpoint for container/load-balancer probes. It must be registered
+// before the SPA catch-all in startServer(), otherwise probes receive index.html.
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ status: "ok", uptimeSeconds: Math.floor(process.uptime()) });
 });
 
 // 9. ANALYTICS
