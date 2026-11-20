@@ -37,7 +37,7 @@ Ponytail's first rung: does it need to exist?
 | 1.4 | `autoprefixer` | In `devDependencies`. No `postcss.config.*` exists; Tailwind v4 handles prefixing internally. | Remove from `package.json`. | — |
 | 1.5 | `@types/bcryptjs@2.4.6` | `bcryptjs@3` ships its own `index.d.ts` (verified in `node_modules`). The `@types` package is a stale stub for v2. | Remove. | — |
 | 1.6 | `vite` | Declared in **both** `dependencies` (`^6.2.3`) and `devDependencies` (`^6.2.3`). | Keep the `devDependencies` entry only. | — |
-| 1.7 | `docs/project-dna.md` *(not yet actioned)* | Describes "Next.js 16, App Router, Prisma, PostgreSQL, NextAuth v5, shadcn/ui, React Query + SWR, Persian RTL, Jalali calendar". **None of that is in this repo** — it's React 19 + Vite + Express + JWT + `db.json`. | Delete or rewrite. A wrong document actively misleads every agent and contributor that reads it, including me on the first pass. | ~50 |
+| 1.7 | `docs/project-dna.md` | **Rewritten 2026-11-20** against the verified source tree: Vite + React 19 + Express + JWT + `db.json`, no Next.js/Prisma/NextAuth claims. | ~50 lines corrected, no behaviour change. |
 
 Total: ~170 lines and 3 dependencies removed, no behaviour change. Run `npm run build` afterwards — this is the only check these changes need.
 
@@ -290,7 +290,7 @@ Work completed and verified on this machine. Every check below was re-run after 
 | `autoprefixer` | Removed from `package.json`. |
 | `@types/bcryptjs` | Removed — `bcryptjs@3` ships its own types. |
 | Duplicate `vite` entry | Removed from `dependencies`; kept in `devDependencies`. |
-| `docs/project-dna.md` | **Not actioned** — deleting or rewriting a doc that describes an entirely different stack is a judgement call for the owner, not a mechanical fix. |
+| `docs/project-dna.md` | **Rewritten from verified source on 2026-11-20** (Vite/React/Express/JWT, no Next.js/Prisma/NextAuth). |
 
 ### Phase 2 — correctness and security: done
 
@@ -305,7 +305,7 @@ Work completed and verified on this machine. Every check below was re-run after 
 
 ### Not yet done
 
-Phase 3 (the three `node --test` cases), phase 4 (font loading, `transition: all`, the polling loop), phases 5–6 (the token layer and component migration), and phase 7 (features). §2.5 (CSP/HSTS) and §1.7 remain open.
+Phase 3 (the three `node --test` cases), phase 4 (font loading, `transition: all`, the polling loop), phases 5–6 (the token layer and component migration), and phase 7 (features). §2.5 (CSP/HSTS) remains open. §1.7 was closed on 2026-11-20 by rewriting `docs/project-dna.md` against the actual stack.
 
 ### Correction to an earlier figure
 

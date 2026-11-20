@@ -28,12 +28,12 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Real-time Messaging** | WebSocket-based instant messaging |
+| **Live messaging** | REST messaging with 3s conversation polling and 15s feed/notifications polling (no WebSocket transport) |
 | **AI Chat Assistant** | Google GenAI integration for smart replies |
 | **Authentication** | JWT-based auth with bcrypt password hashing |
 | **Modern Stack** | Vite 6 + React 19 + Express + TypeScript |
 | **Beautiful UI** | Tailwind CSS v4 + Lucide icons + Motion animations |
-| **Server-side Rendering** | Vite + esbuild for production builds |
+| **Production bundle** | Vite client build + esbuild server bundle (`dist/server.cjs`) |
 
 ---
 
@@ -58,22 +58,14 @@
 Connectify-NextJS/
 ├── public/                     # Static assets
 ├── src/
-│   ├── client/                 # React frontend
-│   │   ├── components/         # UI components
-│   │   ├── pages/              # Page components
-│   │   ├── hooks/              # Custom hooks
-│   │   ├── contexts/           # React contexts
-│   │   ├── services/           # API services
-│   │   ├── styles/             # CSS/Tailwind
-│   │   └── main.tsx            # Entry point
-│   ├── server/                 # Express backend
-│   │   ├── routes/             # API routes
-│   │   ├── middleware/         # Auth, validation
-│   │   ├── services/           # Business logic
-│   │   ├── socket/             # WebSocket handlers
-│   │   └── server.ts           # Entry point
-│   └── shared/                 # Shared types/constants
-├── server.ts                   # Dev server (tsx)
+│   ├── App.tsx                 # Root React component
+│   ├── main.tsx                # Browser entry point
+│   ├── types.ts                # Shared TypeScript types
+│   ├── index.css               # Tailwind CSS v4 entry
+│   ├── components/             # UI components (Feed, Messages, Explore, ...)
+│   └── lib/                    # Client-side helpers
+├── server.ts                   # Express API + dev server (tsx)
+├── db.json                     # Local JSON persistence (users, posts, stories, notifications, messages)
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts
@@ -181,7 +173,7 @@ npm run lint         # TypeScript type check
 | Document | Description |
 |----------|-------------|
 | [Architecture](docs/ARCHITECTURE.md) | System design |
-| [API Reference](docs/API.md) | REST + WebSocket endpoints |
+| [API Reference](docs/API.md) | REST endpoints |
 | [AI Integration](docs/AI_INTEGRATION.md) | GenAI prompt engineering |
 | [Deployment](docs/DEPLOYMENT.md) | Production deployment guide |
 
@@ -238,7 +230,7 @@ We welcome contributions! Please read our [Contributing Guide](CONTRIBUTING.md) 
 
 - [x] Vite + React 19 + Express setup
 - [x] JWT authentication
-- [x] Real-time WebSocket messaging
+- [x] Poll-based live messaging (no WebSocket transport)
 - [x] Google GenAI integration
 - [x] Tailwind CSS v4 styling
 
