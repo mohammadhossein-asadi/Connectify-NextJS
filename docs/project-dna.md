@@ -40,7 +40,7 @@ Persian/RTL, Jalali calendar, and OAuth integrations; no such code exists here.
 | Auth | JWT (`jsonwebtoken`) + bcrypt hashing (`bcryptjs` 3) | `server.ts` auth routes |
 | Persistence | Single JSON file (`db.json`) with atomic rename on write | `server.ts` `saveDatabase()` |
 | AI | `@google/genai` 2.4, server-side draft generation | `server.ts` `/api/gemini/generate-post-draft` |
-| Quality gate | `tsc --noEmit` (`npm run lint`); `node --test tests/` (7 regression assertions) | `package.json` |
+| Quality gate | `tsc --noEmit` (`npm run lint`); `node --test tests/*.test.ts` (7 regression assertions) | `package.json` |
 
 **Not present:** Next.js, App Router, Server Actions, Prisma, PostgreSQL,
 NextAuth, shadcn/ui, React Query, SWR, WebSockets (`ws`/`socket.io`), OAuth.

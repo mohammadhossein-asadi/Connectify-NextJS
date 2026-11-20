@@ -122,9 +122,11 @@ Zero test files, no runner in `node_modules/.bin`. Ponytail's rule: non-trivial 
 `sanitizeString`, `createTokenManager` and `writeJsonAtomic`. Seven assertions
 live in `tests/server-core.test.ts` and cover sanitisation, JWT round-trip /
 tampering / expiry, and the atomic-write guarantee under an injected rename
-failure. Run with `node --test tests/` (the `package.json` script was not added
-because that file carries unrelated uncommitted edits from an earlier session).
-`node --test tests/` → 7 pass; `npm run lint` and `npm run build` → exit 0.
+failure. Run with `node --test tests/*.test.ts` (Node 22 treats a bare directory
+argument as a module; the explicit glob is required). The `package.json` script
+was not added because that file carries unrelated uncommitted edits from an
+earlier session). `node --test tests/*.test.ts` → 7 pass; `npm run lint` and
+`npm run build` → exit 0.
 
 ---
 
