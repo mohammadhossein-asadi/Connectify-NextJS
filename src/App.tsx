@@ -118,10 +118,18 @@ export default function App() {
 
   useEffect(() => {
     if (!currentUser) return;
-    fetchPeriodicData();
-    // Refresh notifications, stories, and recommendations every 15 seconds
-    const interval = setInterval(fetchPeriodicData, 15000);
-    return () => clearInterval(interval);
+    // Do not spend three requests every 15 seconds on a hidden tab. Fetch
+    // once on mount/visible, then resync as soon as the tab becomes visible.
+    const syncIfVisible = () => {
+      if (document.visibilityState === 'visible') void fetchPeriodicData();
+    };
+    syncIfVisible();
+    const interval = setInterval(syncIfVisible, 15000);
+    document.addEventListener('visibilitychange', syncIfVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncIfVisible);
+    };
   }, [currentUser]);
 
   // 3. Dynamic Theme System (Light, Dark, System) implementation
