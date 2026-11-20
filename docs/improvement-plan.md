@@ -305,7 +305,10 @@ Work completed and verified on this machine. Every check below was re-run after 
 
 ### Not yet done
 
-Phase 3 (the three `node --test` cases), phase 4 (font loading, `transition: all`, the polling loop), phases 5–6 (the token layer and component migration), and phase 7 (features). §2.5 (CSP/HSTS) remains open. §1.7 was closed on 2026-11-20 by rewriting `docs/project-dna.md` against the actual stack.
+Phase 3 (the three `node --test` cases) remains open. In Phase 4, §3.3
+(transition timing / form controls) and §3.4 (visibility-aware polling) were
+implemented on 2026-11-20 — `npm run lint` and `npm run build` both pass;
+§3.2 font loading is still open and needs a measured before/after. Phases 5–6
 
 ### Correction to an earlier figure
 
