@@ -30,6 +30,12 @@
     <!-- Preconnect to external resources -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- §3.2 (option 2): load fonts from HTML instead of a CSS @import.
+         Removes one serial round trip (HTML -> local CSS -> third-party CSS)
+         from the critical path; the browser can start the font CSS fetch in
+         parallel with the local stylesheet. Full self-hosting (woff2 +
+         preload) remains open and needs a measured before/after. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
   </head>
   <body>
     <div id="root"></div>

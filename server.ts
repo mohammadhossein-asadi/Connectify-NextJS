@@ -103,6 +103,28 @@ app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  // CSP (§2.5): no inline scripts exist in index.html, so script-src 'self' is
+  // enough. Sources verified against the codebase: Google Fonts CSS + font
+  // files, Unsplash images, everything else same-origin.
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' https://images.unsplash.com data:",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; ")
+  );
+  // HSTS only makes sense over TLS; behind Cloud Run/Vercel the proxy reports
+  // the original protocol via x-forwarded-proto (trust proxy is set above).
+  if (req.headers["x-forwarded-proto"] === "https" || req.socket.encrypted) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
   next();
 });
 

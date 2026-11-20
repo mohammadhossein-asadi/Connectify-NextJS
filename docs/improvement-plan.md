@@ -312,7 +312,8 @@ Work completed and verified on this machine. Every check below was re-run after 
 | **2.2 `trust proxy`** | Set to 1 hop so `req.ip` reflects `X-Forwarded-For` instead of the proxy. Rate-limit buckets are now per client. |
 | **2.3 `JWT_SECRET`** | Production boot without a secret now throws and refuses to listen — verified. Also fixed the ordering bug that made the guard pointless: `dotenv.config()` ran at line 100, *after* `JWT_SECRET` was read at line 21, so a `.env` value had never been used. This repo's `.env` does define one. |
 | **2.4 `$PORT`** | Production now listens on exactly `$PORT`; the port-scanning fallback is dev-only. Verified on a custom port. |
-| **deprecated header** | Removed `X-XSS-Protection`. A CSP is **not** yet added — it needs testing against the real asset origins first. |
+| **deprecated header** | Removed `X-XSS-Protection`. |
+| **2.5 CSP + HSTS** | Done 2026-11-20. Asset origins verified in source before writing the policy: no inline scripts in `index.html`; browser loads only `fonts.googleapis.com` (CSS), `fonts.gstatic.com` (font files), `images.unsplash.com` (avatars/OG image) and same-origin API; GenAI runs server-side. `Content-Security-Policy` set in the security middleware (`script-src 'self'`, fonts/img sources pinned, `frame-ancestors 'none'`, `base-uri`/`form-action 'self'`); `Strict-Transport-Security` (1 year, includeSubDomains) set only when the request arrives over TLS (`x-forwarded-proto: https` behind the proxy, or `req.socket.encrypted` directly). Verified live: CSP present on every response; HSTS absent on plain HTTP and present with the forwarded-proto header. `npm run build` and `node --test tests/server-core.test.ts` pass. |
 
 ### Not yet done
 
@@ -320,7 +321,11 @@ Phase 3 (the three `node --test` cases) is **done** (2026-11-20, seven passing
 assertions in `tests/server-core.test.ts`). In Phase 4, §3.3
 (transition timing / form controls) and §3.4 (visibility-aware polling) were
 implemented on 2026-11-20 — `npm run lint` and `npm run build` both pass;
-§3.2 font loading is still open and needs a measured before/after. Phases 5–6
+§2.5 (CSP + conditional HSTS) is done and verified live. §3.2 font loading:
+option 2 (move `@import` from `src/index.css` to a `<link rel=stylesheet>` in
+`index.html`, parallel with the local stylesheet) is done and builds clean;
+option 1 (full woff2 self-hosting + preload) is still open — it needs
+authorization to download the font files. Phases 5–6
 
 ### Correction to an earlier figure
 
